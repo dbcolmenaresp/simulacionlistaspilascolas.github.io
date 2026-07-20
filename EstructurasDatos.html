@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estructuras de Datos Interactivas</title>
+    <style>
+        :root {
+            --bg-principal: #0f172a;
+            --bg-tarjeta: #1e293b;
+            --primario: #38bdf8;
+            --secundario: #a855f7;
+            --exito: #4ade80;
+            --peligro: #f87171;
+            --texto: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--bg-tarjeta), var(--bg-principal));
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 2px solid #334155;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primario), var(--secundario));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        nav button {
+            background: var(--bg-tarjeta);
+            color: var(--texto);
+            border: 1px solid #475569;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        nav button.activo, nav button:hover {
+            background: linear-gradient(135deg, var(--primario), var(--secundario));
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        .panel-izquierdo, .panel-derecho {
+            background: var(--bg-tarjeta);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+        }
+
+        h2 {
+            color: var(--primario);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 0.5rem;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        pre {
+            background: #090d16;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #34d399;
+            border: 1px solid #1e293b;
+        }
+
+        .controles {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            background: #090d16;
+            border: 1px solid #475569;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            width: 100px;
+            text-align: center;
+        }
+
+        .btn-accion {
+            background: var(--primario);
+            color: var(--bg-principal);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-accion.eliminar {
+            background: var(--peligro);
+        }
+
+        .btn-accion:hover {
+            opacity: 0.9;
+        }
+
+        /* Área de simulación gráfica novedosa */
+        .escenario-simulacion {
+            background: #090d16;
+            min-height: 250px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            border: 2px dashed #334155;
+            position: relative;
+        }
+
+        /* Estilos específicos según la estructura */
+        .escenario-simulacion.Pila {
+            flex-direction: column-reverse;
+            justify-content: flex-start;
+        }
+
+        .nodo {
+            background: linear-gradient(135deg, #1e1b4b, #311042);
+            border: 2px solid var(--secundario);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            min-width: 70px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: relative;
+            animation: aparecer 0.4s ease forwards;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+        }
+
+        .flecha {
+            color: var(--primario);
+            font-size: 1.5rem;
+            font-weight: bold;
+            animation: aparecer 0.4s ease forwards;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: scale(0.7) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Estructuras de Datos Dinmicas Lineales</h1>
+        <p>Aprende, analiza el código y simula el comportamiento en tiempo real.</p>
+        <nav>
+            <button id="btn-listas" class="activo" onclick="cambiarEstructura('listas')">Lista Enlazada</button>
+            <button id="btn-pilas" onclick="cambiarEstructura('pilas')">Pila (Stack)</button>
+            <button id="btn-colas" onclick="cambiarEstructura('colas')">Cola (Queue)</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- PANEL IZQUIERDO: TEORÍA Y EJEMPLO -->
+        <section class="panel-izquierdo">
+            <h2 id="teoria-titulo">Cargando...</h2>
+            <p id="teoria-descripcion">Cargando descripción...</p>
+            
+            <h3>Código de Ejemplo (JavaScript)</h3>
+            <pre><code id="codigo-ejemplo">Cargando código...</code></pre>
+        </section>
+
+        <!-- PANEL DERECHO: SIMULACIÓN -->
+        <section class="panel-derecho">
+            <h2>Simulador Interactivo</h2>
+            <p id="instruccion-simulacion">Prueba el comportamiento de la estructura añadiendo o quitando elementos.</p>
+            
+            <div class="controles">
+                <input type="number" id="nodo-valor" value="10" min="1" max="99">
+                <button class="btn-accion" id="btn-insertar" onclick="insertarElemento()">Insertar (Push/Enqueue)</button>
+                <button class="btn-accion eliminar" id="btn-eliminar" onclick="eliminarElemento()">Eliminar (Pop/Dequeue)</button>
+            </div>
+
+            <div id="contenedor-simulacion" class="escenario-simulacion">
+                <!-- Los nodos se generarán aquí con JS -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Base de datos de contenido (Teoría y Código)
+        const datosContenido = {
+            listas: {
+                titulo: "Listas Enlazadas",
+                descripcion: "Colección lineal de elementos llamados 'Nodos', donde cada uno apunta al siguiente mediante una referencia (puntero). Son ideales para inserciones y eliminaciones constantes porque no requieren reestructurar toda la memoria como los arrays nativos.",
+                codigo: `class Nodo {\n  constructor(valor) {\n    this.valor = valor;\n    this.siguiente = null;\n  }\n}\n\n// Inserción al final:\nlet nuevo = new Nodo(valor);\nactual.siguiente = nuevo;`,
+                btnInsertar: "Insertar al Final",
+                btnEliminar: "Eliminar al Inicio"
+            },
+            pilas: {
+                titulo: "Pilas (Stacks)",
+                descripcion: "Siguen el principio LIFO (Last In, First Out - Último en entrar, Primero en salir). Imagina una pila de platos: el último que pones arriba es el primero que tienes que quitar. Utiliza operaciones 'Push' y 'Pop'.",
+                codigo: `class Pila {\n  constructor() { this.items = []; }\n  \n  push(elem) { this.items.push(elem); }\n  \n  pop() { return this.items.pop(); }\n}`,
+                btnInsertar: "Push (Apilar)",
+                btnEliminar: "Pop (Desapilar)"
+            },
+            colas: {
+                titulo: "Colas (Queues)",
+                descripcion: "Siguen el principio FIFO (First In, First Out - Primero en entrar, Primero en salir). Es como la fila de un banco: el primer cliente en llegar es el primero en ser atendido. Operaciones clave: 'Enqueue' y 'Dequeue'.",
+                codigo: `class Cola {\n  constructor() { this.items = []; }\n  \n  enqueue(elem) { this.items.push(elem); }\n  \n  dequeue() { return this.items.shift(); }\n}`,
+                btnInsertar: "Enqueue (Encolar)",
+                btnEliminar: "Dequeue (Desencolar)"
+            }
+        };
+
+        let estructuraActual = 'listas';
+        let memoriaDatos = [10, 20, 30]; // Valores iniciales para simulación
+
+        function cambiarEstructura(tipo) {
+            estructuraActual = tipo;
+            
+            // Actualizar clase del menú de navegación
+            document.getElementById('btn-listas').classList.remove('activo');
+            document.getElementById('btn-pilas').classList.remove('activo');
+            document.getElementById('btn-colas').classList.remove('activo');
+            document.getElementById(`btn-${tipo}`).classList.add('activo');
+
+            // Actualizar textos e información
+            const info = datosContenido[tipo];
+            document.getElementById('teoria-titulo').innerText = info.titulo;
+            document.getElementById('teoria-descripcion').innerText = info.descripcion;
+            document.getElementById('codigo-ejemplo').innerText = info.codigo;
+            document.getElementById('btn-insertar').innerText = info.btnInsertar;
+            document.getElementById('btn-eliminar').innerText = info.btnEliminar;
+
+            // Reiniciar o ajustar simulación visual de acuerdo a la estructura
+            if (tipo === 'listas') memoriaDatos = [10, 20, 30];
+            if (tipo === 'pilas') memoriaDatos = [40, 50, 60];
+            if (tipo === 'colas') memoriaDatos = [70, 80, 90];
+
+            renderizarSimulacion();
+        }
+
+        function renderizarSimulacion() {
+            const contenedor = document.getElementById('contenedor-simulacion');
+            contenedor.innerHTML = '';
+            
+            // Cambiar comportamiento CSS del contenedor según la estructura
+            contenedor.className = "escenario-simulacion"; // Reset
+            if (estructuraActual === 'pilas') {
+                contenedor.classList.add('Pila');
+            }
+
+            memoriaDatos.forEach((valor, index) => {
+                const divNodo = document.createElement('div');
+                divNodo.className = 'nodo';
+                divNodo.innerText = valor;
+                contenedor.appendChild(divNodo);
+
+                // Si es una Lista Enlazada, añadimos flechas visuales indicando el puntero
+                if (estructuraActual === 'listas' && index < memoriaDatos.length - 1) {
+                    const flecha = document.createElement('div');
+                    flecha.className = 'flecha';
+                    flecha.innerHTML = '➔';
+                    contenedor.appendChild(flecha);
+                }
+            });
+
+            if (memoriaDatos.length === 0) {
+                contenedor.innerHTML = '<span style="color: #475569;">Estructura vacía. Agrega elementos.</span>';
+            }
+        }
+
+        function insertarElemento() {
+            const input = document.getElementById('nodo-valor');
+            const valor = parseInt(input.value) || Math.floor(Math.random() * 90) + 10;
+            
+            if (estructuraActual === 'listas' || estructuraActual === 'colas') {
+                // Listas añaden al final, Colas hacen Enqueue al final
+                memoriaDatos.push(valor);
+            } else if (estructuraActual === 'pilas') {
+                // Pilas hacen Push arriba (al final del array que se apila verticalmente)
+                memoriaDatos.push(valor);
+            }
+
+            // Cambiar dinámicamente el próximo valor sugerido para interactuar rápido
+            input.value = Math.floor(Math.random() * 90) + 10;
+            renderizarSimulacion();
+        }
+
+        function eliminarElemento() {
+            if (memoriaDatos.length === 0) return;
+
+            if (estructuraActual === 'listas') {
+                // Eliminar al inicio (típico desapuntamiento de cabecera)
+                memoriaDatos.shift();
+            } else if (estructuraActual === 'pilas') {
+                // LIFO: Eliminar el último (Pop)
+                memoriaDatos.pop();
+            } else if (estructuraActual === 'colas') {
+                // FIFO: Eliminar el primero en la fila (Dequeue)
+                memoriaDatos.shift();
+            }
+
+            renderizarSimulacion();
+        }
+
+        // Carga inicial de la app
+        window.onload = () => {
+            cambiarEstructura('listas');
+        };
+    </script>
+</body>
+</html>
